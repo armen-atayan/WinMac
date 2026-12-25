@@ -21,6 +21,13 @@ static void reports(void)
     const uint8_t large[] = {0x39, 0, 0x91, 6, 0x7e, 48, 48, 48, 48, 0, 0xd2, 64};
     assert(!memcmp(out, large, sizeof(large)) && !memcmp(out + 12, grips, sizeof(grips)));
     assert(out[140] == 0xd3 && out[141] == 200 && !memcmp(out + 142, opus, sizeof(opus)));
+    uint8_t state[48];
+    speaker_report(state, true);
+    wireless_level(state, true);
+    assert(state[1] == 0xa0 && state[2] == 0x80 && state[6] == 0x64 && state[8] == 0x30 && state[38] == 2);
+    speaker_report(state, false);
+    wireless_level(state, false);
+    assert(state[1] == 0x80 && state[2] == 0x80 && !state[6] && !state[8] && !state[38]);
     uint8_t input[78] = {0x31};
     assert(no_headphones_bt(input, 78) && !no_headphones_bt(input, 55));
     input[55] = 1;

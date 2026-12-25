@@ -226,12 +226,25 @@ static void speaker_report(uint8_t report[48], bool enable)
     }
 }
 
+// Over USB macOS adds its own volume control. A Bluetooth pad only has these
+// registers, and the modest USB level is hard to hear: use the top of the
+// speaker's range with its +6 dB amplifier. F10 still scales the samples.
+static void wireless_level(uint8_t report[48], bool enable)
+{
+    report[2] |= 0x80;
+    if (enable) {
+        report[6] = 0x64;
+        report[38] = 2;
+    }
+}
+
 static bool speaker_select(bool on)
 {
     if (!speaker_pad) return false;
     if (!speaker_attached()) return !on;
     uint8_t report[48];
     speaker_report(report, on);
+    if (speaker_wireless) wireless_level(report, on);
     IOReturn rc = send_state(speaker_pad, report, speaker_wireless);
     // Unplug can also race the write. A live device's error still matters.
     if (!on && rc != kIOReturnSuccess && !speaker_attached()) return true;
