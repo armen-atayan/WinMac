@@ -39,6 +39,8 @@ case "$bridge_arch" in
         clang_arch="arm64"
         unix_dir="aarch64-unix"
         win_dir="aarch64-windows"
+        # There is no separate speaker bridge for ARM64. The switch in F10 and the launcher stays off by default.
+        usb_flags="$usb_flags -DWM_USB_SPEAKER"
         ;;
     x86_64)
         clang_arch="x86_64"
